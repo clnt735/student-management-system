@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = require('express-rate-limit');
 const compression = require('compression');
 
 const connectDB = require('./config/db');
@@ -26,6 +27,8 @@ const apiLimiter = rateLimit({
     limit: 100,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+    // Count by the visitor's real address behind Render's proxies
+    keyGenerator: (req) => ipKeyGenerator(req.headers['cf-connecting-ip'] || req.ip),
     message: { message: 'Too many requests. Please try again later.' }
 });
 
@@ -186,6 +189,19 @@ app.get('/test-db', (req, res) => {
         connected
     });
 });
+
+
+// Worksheet 4 EJS page - local demo only
+if (process.env.ENABLE_STUDENT_VIEW === 'true') {
+    app.get('/students/view', async (req, res, next) => {
+        try {
+            const students = await Student.find().lean();
+            res.render('students', { students });
+        } catch (error) {
+            next(error);
+        }
+    });
+}
 
 // ---------- Protected Student API ----------
 // Flow: Helmet -> Compression -> rate limiter -> JWT check -> student routes (cache)
