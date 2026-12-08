@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:3443
+
+### 1. Health check (200)
+GET {{baseUrl}}/health
+
+### 2. Get token (200) - send this before the others
+# @name auth
+POST {{baseUrl}}/auth/demo-token
+
+### 3. Missing JWT (401)
+GET {{baseUrl}}/students
+
+### 4. Invalid JWT (401)
+GET {{baseUrl}}/students
+Authorization: Bearer invalid-token
+
+### 5. Create student (201)
+# @name created
+POST {{baseUrl}}/students
+Authorization: Bearer {{auth.response.body.token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-90001",
+  "name": "Final Test Student",
+  "email": "finaltest@example.com",
+  "course": "BSIT",
+  "section": "A",
+  "year": 1,
+  "contactNumber": "09123456789"
+}
+
+### 6. Retrieve students (200) - send twice: X-Cache MISS then HIT
+GET {{baseUrl}}/students?limit=100
+Authorization: Bearer {{auth.response.body.token}}
+Accept-Encoding: gzip
+
+### 7. Retrieve one student (200)
+GET {{baseUrl}}/students/{{created.response.body.student._id}}
+Authorization: Bearer {{auth.response.body.token}}
+
+### 8. Update student (200) - then resend #6: MISS with new data
+PUT {{baseUrl}}/students/{{created.response.body.student._id}}
+Authorization: Bearer {{auth.response.body.token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-90001",
+  "name": "Final Test Student UPDATED",
+  "email": "finaltest@example.com",
+  "course": "BSIT",
+  "section": "B",
+  "year": 2,
+  "contactNumber": "09123456789"
+}
+
+### 9. Invalid data (400)
+POST {{baseUrl}}/students
+Authorization: Bearer {{auth.response.body.token}}
+Content-Type: application/json
+
+{ "name": "", "email": "bad", "year": 10 }
+
+### 10. Invalid ID format (400)
+GET {{baseUrl}}/students/abc
+Authorization: Bearer {{auth.response.body.token}}
+
+### 11. Delete student (200)
+DELETE {{baseUrl}}/students/{{created.response.body.student._id}}
+Authorization: Bearer {{auth.response.body.token}}
+
+### 12. Student no longer exists (404)
+GET {{baseUrl}}/students/{{created.response.body.student._id}}
+Authorization: Bearer {{auth.response.body.token}}

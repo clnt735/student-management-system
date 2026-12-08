@@ -1,0 +1,472 @@
+### Library homepage
+GET http://localhost:3443/
+
+### Display all authors
+GET http://localhost:3443/authors
+Authorization: Bearer 12345
+x-user-role: Faculty
+
+### No authorization: expect 401
+GET http://localhost:3443/books
+
+### With authorization
+GET http://localhost:3443/books
+Authorization: Bearer 12345
+
+### Test Error Handler
+GET http://localhost:3443/test-error    
+
+### Display library info 
+GET http://localhost:3443/about
+
+### Display contact details 
+GET http://localhost:3443/contact
+
+
+### Get specific book record by id 
+GET http://localhost:3443/books/2
+
+###GET students in view folder
+GET http://localhost:3443/students/view
+
+### Add new book
+POST http://localhost:3443/books
+Content-Type: application/json
+
+{
+    "title": "Superbook",
+    "author": "Jane Doe",
+    "category": "Fiction",
+    "publicationYear": 2020,
+    "availability": true
+}
+
+### Update book
+PUT http://localhost:3443/books/1
+Content-Type: application/json
+
+{
+    "availability": false,
+    "publicationYear": 1926
+}
+
+### Delete book
+DELETE http://localhost:3443/books/2
+Authorization: Bearer 12345
+x-user-role: Faculty
+
+### Delete book
+DELETE http://localhost:3443/books/1
+
+
+
+
+
+@baseUrl = http://localhost:3443
+@studentId = 6af086c326db28452a7068b2
+
+### 1 Create a student
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Juan Dela Cruz",
+    "email": "juan@example.com",
+    "course": "BSIT",
+    "year": 1
+}
+
+### 2 Read all students
+GET {{baseUrl}}/students
+
+### 3 Read one student
+GET {{baseUrl}}/students/{{studentId}}
+
+### 4 Update the student
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+
+{
+    "name": "Juan Dela Cruz Updated",
+    "email": "juan.updated@example.com",
+    "course": "BSIT",
+    "year": 2
+}
+
+### Duplicate email test
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Maria Santos",
+    "email": "juan.updated@example.com",
+    "course": "BSIT",
+    "year": 1
+}
+
+### Invalid request body
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "",
+    "email": "not-an-email",
+    "course": "",
+    "year": 10
+}
+
+### Invalid ID format
+GET {{baseUrl}}/students/not-a-valid-id
+
+### Delete the created record
+DELETE {{baseUrl}}/students/{{studentId}}
+
+### Confirm the record no longer exists
+GET {{baseUrl}}/students/{{studentId}}
+
+### Delete the same ID again
+DELETE {{baseUrl}}/students/{{studentId}}
+
+
+### 1 Create a student with a new email
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Mama Mo",
+    "email": "mamamo@example.com",
+    "course": "BSIT",
+    "year": 1
+}
+
+### 4 Update the student
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+
+{
+    "name": "Mama Mo Updated",
+    "email": "mamamo@example.com",
+    "course": "BSIT",
+    "year": 3
+}
+
+
+
+
+
+
+
+###FINAL CHALLENGE 
+
+
+### Create a student 
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "studentId": "2026-00001",
+    "name": "Juan Dela Cruz",
+    "email": "juan@example.com",
+    "course": "BSIT",
+    "section": "A",
+    "year": 1,
+    "contactNumber": "09123456789"
+}
+
+### Update the student 
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+
+{
+    "studentId": "2026-00001",
+    "name": "Juan Dela Cruz Updated",
+    "email": "juan@example.com",
+    "course": "BSIT",
+    "section": "B",
+    "year": 2,
+    "contactNumber": "09123456789"
+}
+
+### Missing studentId
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Test Student",
+    "email": "test1@example.com",
+    "course": "BSIT",
+    "section": "A",
+    "year": 1,
+    "contactNumber": "09123456789"
+}
+
+### Duplicate studentId
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "studentId": "2026-00001",
+    "name": "Test Student",
+    "email": "test2@example.com",
+    "course": "BSIT",
+    "section": "A",
+    "year": 1,
+    "contactNumber": "09123456789"
+}
+
+### Invalid email
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "studentId": "2026-00002",
+    "name": "Test Student",
+    "email": "not-an-email",
+    "course": "BSIT",
+    "section": "A",
+    "year": 1,
+    "contactNumber": "09123456789"
+}
+
+### Invalid year
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "studentId": "2026-00002",
+    "name": "Test Student",
+    "email": "test3@example.com",
+    "course": "BSIT",
+    "section": "A",
+    "year": 10,
+    "contactNumber": "09123456789"
+}
+
+### Invalid contact number
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "studentId": "2026-00002",
+    "name": "Test Student",
+    "email": "test4@example.com",
+    "course": "BSIT",
+    "section": "A",
+    "year": 1,
+    "contactNumber": "12345"
+}
+
+
+### OPTIONAL BONUS TASKS (A,B,C)
+
+### Bonus A - students by course
+GET {{baseUrl}}/students/course/BSIT
+
+### Bonus A - course with no match (expect count 0)
+GET {{baseUrl}}/students/course/NOPE
+
+### Bonus B - students by year
+GET {{baseUrl}}/students/year/2
+
+### Bonus B - year with no match (expect count 0)
+GET {{baseUrl}}/students/year/5
+
+### Bonus B - invalid year (expect 400)
+GET {{baseUrl}}/students/year/abc
+
+### Bonus B - out of range (expect 400)
+GET {{baseUrl}}/students/year/9
+
+
+
+
+
+
+
+#WORKSHEET 5
+
+### Generate a JWT Token
+# @name getToken
+POST {{baseUrl}}/auth/demo-token
+
+### Test 2 - No token (expect 401 "No token provided")
+GET {{baseUrl}}/students
+
+### Test 3 - Invalid token (expect 401 "Invalid or expired token")
+GET {{baseUrl}}/students
+Authorization: Bearer this-is-an-invalid-token
+
+### Test 4 - Valid token (expect 200)
+GET {{baseUrl}}/students
+Authorization: Bearer {{getToken.response.body.token}}
+
+### Test 5a - POST (add student)
+# @name createStudent
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{getToken.response.body.token}}
+
+{
+  "studentId": "2024-00003",
+  "name": "Test Student 3",
+  "email": "teststudent3@example.com",
+  "course": "BSIT",
+  "section": "A",
+  "year": 2,
+  "contactNumber": "09123456789"
+}
+
+### Test 5b - GET by id
+GET {{baseUrl}}/students/6b102416bf7e65a1b096369d
+Authorization: Bearer {{getToken.response.body.token}}
+
+### Test 5c - PUT (update)
+PUT {{baseUrl}}/students/6b102416bf7e65a1b096369d
+Content-Type: application/json
+Authorization: Bearer {{getToken.response.body.token}}
+
+{
+  "studentId": "2024-00002",
+  "name": "Updated Student 2s",
+  "email": "teststudent2@example.com",
+  "course": "BSIT",
+  "section": "B",
+  "year": 3,
+  "contactNumber": "09123456789"
+}
+
+### Test 5d - DELETE
+DELETE {{baseUrl}}/students/6b102416bf7e65a1b096369d
+Authorization: Bearer {{getToken.response.body.token}}
+
+
+
+#WORKSHEET 5 CHALLENGE
+### Challenge - Non-admin token
+# @name getStudentToken
+POST {{baseUrl}}/auth/demo-token-student
+
+### Challenge A - DELETE with admin token (expect 200)
+DELETE {{baseUrl}}/students/6b102416bf7e65a1b096369d
+Authorization: Bearer {{getToken.response.body.token}}
+
+### Challenge B - DELETE with student token (expect 403)
+DELETE {{baseUrl}}/students/6b102416bf7e65a1b096369d
+Authorization: Bearer {{getStudentToken.response.body.token}}
+
+### Challenge C - DELETE with no token (expect 401)
+DELETE {{baseUrl}}/students/6b102416bf7e65a1b096369d
+
+
+
+
+
+
+### WORKSHEET 6 - CACHING, COMPRESSION, HEALTH
+
+
+### STEP 0 - Get a token (send this FIRST; send again if you get 401)
+# @name w6Token
+POST {{baseUrl}}/auth/demo-token
+
+### REQ 2 - Health check (no token needed)
+GET {{baseUrl}}/health
+
+### REQ 3 - GET all students (send once = before cache, send again = after cache)
+GET {{baseUrl}}/students
+Authorization: Bearer {{w6Token.response.body.token}}
+
+### REQ 4a - ADD a student (then send GET all students again)
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{w6Token.response.body.token}}
+
+{
+  "studentId": "2026-00099",
+  "name": "W6 Test Student",
+  "email": "w6test@example.com",
+  "course": "BSIT",
+  "section": "A",
+  "year": 1,
+  "contactNumber": "09123456789"
+}
+
+### REQ 4b - UPDATE the student (paste the _id of W6 Test Student below, then send GET all students)
+@w6Id = 6b12a594c1422d0d9013dcb5
+
+PUT {{baseUrl}}/students/{{w6Id}}
+Content-Type: application/json
+Authorization: Bearer {{w6Token.response.body.token}}
+
+{
+  "studentId": "2026-00099",
+  "name": "W6 Test Student UPDATED",
+  "email": "w6test@example.com",
+  "course": "BSCS",
+  "section": "B",
+  "year": 2,
+  "contactNumber": "09123456789"
+}
+
+### REQ 4c - DELETE the student (then send GET all students)
+DELETE {{baseUrl}}/students/{{w6Id}}
+Authorization: Bearer {{w6Token.response.body.token}}
+
+### REQ 5 - Extra students so the response is big enough to compress (send each once)
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{w6Token.response.body.token}}
+
+{
+  "studentId": "2026-00101",
+  "name": "Filler Student One",
+  "email": "filler1@example.com",
+  "course": "BSIT",
+  "section": "A",
+  "year": 1,
+  "contactNumber": "09123456789"
+}
+
+###
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{w6Token.response.body.token}}
+
+{
+  "studentId": "2026-00102",
+  "name": "Filler Student Two",
+  "email": "filler2@example.com",
+  "course": "BSIT",
+  "section": "A",
+  "year": 1,
+  "contactNumber": "09123456789"
+}
+
+###
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{w6Token.response.body.token}}
+
+{
+  "studentId": "2026-00103",
+  "name": "Filler Student Three",
+  "email": "filler3@example.com",
+  "course": "BSIT",
+  "section": "A",
+  "year": 1,
+  "contactNumber": "09123456789"
+}
+
+
+
+### CHALLENGE - page 1
+GET {{baseUrl}}/students?page=1&limit=2
+Authorization: Bearer {{w6Token.response.body.token}}
+
+### CHALLENGE - page 2
+GET {{baseUrl}}/students?page=2&limit=2
+Authorization: Bearer {{w6Token.response.body.token}}
+
+### CHALLENGE - invalid page (expect 400)
+GET {{baseUrl}}/students?page=0&limit=2
+Authorization: Bearer {{w6Token.response.body.token}}
